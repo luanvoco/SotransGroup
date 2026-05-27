@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sotrans Group — Executive Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E8EDF4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1A2635;min-height:100vh;display:flex;justify-content:center;padding:20px}
+#db{background:#EEF2F7;border-radius:14px;overflow:hidden;width:100%;max-width:1100px;box-shadow:0 4px 24px rgba(0,0,0,0.1)}
+.hdr{background:#0F1E35;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #C8102E}
+.lbox{display:flex;align-items:center;gap:12px}
+.ltxt{font-size:22px;font-weight:700;color:#C8102E;letter-spacing:-0.5px;line-height:1}
+.larr{display:flex;flex-direction:column;margin:0 3px}
+.larr span:first-child{width:0;height:0;border-left:13px solid #C8102E;border-top:8px solid transparent}
+.larr span:last-child{width:0;height:0;border-left:13px solid #6B1228;border-bottom:8px solid transparent}
+.lgrp{font-size:11px;font-weight:700;color:#4A8FD4;letter-spacing:2px}
+.ldiv{width:1px;height:34px;background:rgba(255,255,255,0.12);margin-left:12px}
+.lsub{margin-left:12px}
+.hdrr{text-align:right}
+.alrt{background:#FEF3C7;border-bottom:1px solid #FDE68A;padding:7px 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.altl{font-size:10px;color:#92400E;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.altsep{width:1px;height:13px;background:#FCD34D;flex-shrink:0}
+.ai{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:11px}
+.tabs{background:#fff;display:flex;border-bottom:2px solid #E2E8F0;padding:0 16px;gap:4px}
+.tab{padding:11px 16px;font-size:12px;cursor:pointer;border-bottom:3px solid transparent;color:#6B7A8D;transition:all 0.15s;white-space:nowrap;margin-bottom:-2px}
+.tab.on{color:#1A2635;border-bottom-color:#C8102E;font-weight:600}
+.tab:hover:not(.on){color:#1A2635}
+.tc{display:none;padding:16px}
+.tc.on{display:block}
+.bdg{font-size:9px;font-weight:600;padding:2px 6px;border-radius:99px;display:inline-block}
+.bi{background:#EFF6FF;color:#1A3A6E}
+.bb{background:#ECFDF5;color:#065F46}
+.bx{background:#F5F3FF;color:#4C1D95}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kc{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #E2E8F0;position:relative;overflow:hidden}
+.kc::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kc.cg::after{background:#059669}
+.kc.cy::after{background:#D97706}
+.kc.cr::after{background:#DC2626}
+.kc.cb::after{background:#1A3A6E}
+.kl{font-size:9px;color:#6B7A8D;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.kv{font-size:24px;font-weight:500;line-height:1;margin-bottom:4px}
+.ks{font-size:10px;color:#6B7A8D}
+.kt{font-size:10px;margin-top:4px}
+.kt.up{color:#059669}.kt.dn{color:#DC2626}.kt.wn{color:#D97706}
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-bottom:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cc{background:#fff;border-radius:10px;padding:16px;border:1px solid #E2E8F0}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:12px;font-weight:600;color:#1A2635}
+.cs{font-size:10px;color:#6B7A8D;margin-top:2px}
+.fc{background:#fff;border-radius:10px;padding:16px;border:1px solid #E2E8F0;margin-bottom:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl th{color:#6B7A8D;font-weight:600;text-align:left;padding:6px 9px;border-bottom:2px solid #E2E8F0;font-size:9px;text-transform:uppercase;letter-spacing:0.3px}
+.tbl td{padding:9px 9px;border-bottom:1px solid #F1F5F9;vertical-align:middle;color:#1A2635}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#F8FAFC}
+.pill{font-size:10px;padding:3px 8px;border-radius:99px;font-weight:500;display:inline-block}
+.pok{background:#F0FDF4;color:#059669;border:1px solid #D1FAE5}
+.pwn{background:#FFFBEB;color:#D97706;border:1px solid #FDE68A}
+.per{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+.pbl{background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE}
+.ppu{background:#F5F3FF;color:#5B21B6;border:1px solid #DDD6FE}
+.por{background:#FFF7ED;color:#C2410C;border:1px solid #FED7AA}
+.pgr{background:#ECFDF5;color:#166534;border:1px solid #BBF7D0}
+.pw{width:80px;height:6px;background:#E2E8F0;border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.pb{height:100%;border-radius:3px}
+.eqgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.eqc{background:#fff;border-radius:10px;padding:14px;border:1px solid #E2E8F0}
+.eqn{font-size:11px;font-weight:600;color:#1A2635;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.eqv{font-size:20px;font-weight:500;color:#1A2635;margin-bottom:6px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.ok{background:#059669}.dot.mt{background:#D97706}.dot.er{background:#DC2626}.dot.rn{background:#3B82F6}
+.eqs{font-size:10px;color:#6B7A8D}
+.g2{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-bottom:12px}
+.hrkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.twoc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.apv{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #F1F5F9}
+.apv:last-child{border-bottom:none}
+.apvl{display:flex;align-items:center;gap:9px}
+.apvi{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.apvn{font-size:11px;font-weight:500;color:#1A2635}
+.apvd{font-size:10px;color:#6B7A8D;margin-top:1px}
+.apvr{text-align:right;flex-shrink:0;margin-left:8px}
+.apvm{font-size:12px;font-weight:600}
+.apvt{font-size:10px;color:#6B7A8D;margin-top:1px}
+.cert{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:11px}
+.cert:last-child{border-bottom:none}
+.pfbtn{font-size:11px;padding:5px 13px;border-radius:99px;cursor:pointer;transition:all 0.15s}
+.psfunnel{display:flex;align-items:center;margin-bottom:14px;padding:12px;background:#F8FAFC;border-radius:8px}
+.psnode{flex:1;text-align:center}
+.psnum{font-size:20px;font-weight:600;margin-bottom:2px}
+.pslbl{font-size:9px;color:#6B7A8D;text-transform:uppercase;letter-spacing:0.3px}
+.psarr{color:#CBD5E0;font-size:16px;flex-shrink:0;padding:0 4px;margin-bottom:12px}
+.statr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #F1F5F9;font-size:11px}
+.statr:last-child{border-bottom:none}
+@media(max-width:700px){.kgrid{grid-template-columns:1fr 1fr}.row2,.row3,.g2,.twoc,.hrkpi{grid-template-columns:1fr}.eqgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="db">
+
+<div class="hdr">
+  <div class="lbox">
+    <div>
+      <div style="display:flex;align-items:center">
+        <span class="ltxt">SOTRANS</span>
+        <div class="larr"><span></span><span></span></div>
+      </div>
+      <div class="lgrp">GROUP</div>
+    </div>
+    <div class="ldiv"></div>
+    <div class="lsub">
+      <div style="font-size:11px;color:#8FA3B8">Executive Dashboard</div>
+      <div style="font-size:13px;font-weight:600;color:#F0F4F8;margin-top:2px">Vietranstimex — Ban Lãnh Đạo</div>
+    </div>
+  </div>
+  <div class="hdrr">
+    <div style="font-size:10px;color:#8FA3B8;text-transform:uppercase;letter-spacing:0.4px">Cập nhật lần cuối</div>
+    <div style="font-size:12px;color:#F0F4F8;margin-top:2px">27/05/2025 — 08:15 SA</div>
+    <div style="font-size:10px;color:#93C5FD;margin-top:2px">IBOM + Hệ thống quản trị nội bộ</div>
+  </div>
+</div>
+
+<div class="alrt">
+  <span class="altl">⚠ Cảnh báo</span>
+  <div class="ai"><div style="width:7px;height:7px;border-radius:50%;background:#DC2626;flex-shrink:0"></div><span style="color:#B91C1C;font-weight:500">SPMT Set #2 — đăng kiểm hết hạn sau 18 ngày</span></div>
+  <div class="altsep"></div>
+  <div class="ai"><div style="width:7px;height:7px;border-radius:50%;background:#DC2626;flex-shrink:0"></div><span style="color:#B91C1C;font-weight:500">Cần cẩu 800T #2 — sự cố thủy lực, ngừng 3 ngày</span></div>
+  <div class="altsep"></div>
+  <div class="ai"><div style="width:7px;height:7px;border-radius:50%;background:#D97706;flex-shrink:0"></div><span style="color:#92400E;font-weight:500">3 phê duyệt quá hạn 48h — tổng 1.17 tỷ đồng</span></div>
+  <div class="altsep"></div>
+  <div class="ai"><div style="width:7px;height:7px;border-radius:50%;background:#D97706;flex-shrink:0"></div><span style="color:#92400E;font-weight:500">Dự án Quảng Trị tiến độ chậm — cần xử lý</span></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="sw('ov',this)">📊 Tổng quan BLĐ</div>
+  <div class="tab" onclick="sw('pj',this)">📁 Dự án & Chi phí</div>
+  <div class="tab" onclick="sw('eq',this)">⚙️ Thiết bị & Bảo trì</div>
+  <div class="tab" onclick="sw('hr',this)">👥 Nhân sự & Vận hành</div>
+</div>
+
+<!-- TAB 1: TỔNG QUAN -->
+<div class="tc on" id="t-ov">
+  <div class="kgrid">
+    <div class="kc cg">
+      <div class="kl">Dự án triển khai <span class="bdg bi">IBOM</span></div>
+      <div class="kv" style="color:#059669">8</div>
+      <div class="ks">Tổng giá trị: 576 tỷ đồng</div>
+      <div class="kt up">↑ 2 dự án so với Q4/2024</div>
+    </div>
+    <div class="kc cg">
+      <div class="kl">Doanh thu YTD 2025 <span class="bdg bi">IBOM</span></div>
+      <div class="kv" style="color:#059669">287<span style="font-size:14px;margin-left:2px">tỷ</span></div>
+      <div class="ks">KH: 580 tỷ — Đạt 49%</div>
+      <div class="kt up">↑ 34% so với cùng kỳ 2024</div>
+    </div>
+    <div class="kc cy">
+      <div class="kl">Uptime thiết bị <span class="bdg bi">IBOM</span></div>
+      <div class="kv" style="color:#D97706">84<span style="font-size:14px">%</span></div>
+      <div class="ks">1 hỏng · 3 đang bảo trì</div>
+      <div class="kt wn">⚠ Cần cẩu 800T #2 dừng 3 ngày</div>
+    </div>
+    <div class="kc cr">
+      <div class="kl">Phê duyệt đang chờ <span class="bdg bb">Quy trình</span></div>
+      <div class="kv" style="color:#DC2626">11</div>
+      <div class="ks">3 quá 48h · Tổng: 2.64 tỷ</div>
+      <div class="kt dn">↑ 4 mục so với tuần trước</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="cc">
+      <div class="ch"><div><div class="ct">Doanh thu theo quý (tỷ đồng)</div><div class="cs">Kế hoạch vs Thực tế <span class="bdg bi" style="margin-left:3px">IBOM</span></div></div></div>
+      <canvas id="cRev" height="160"></canvas>
+    </div>
+    <div class="cc">
+      <div class="ch"><div><div class="ct">Trạng thái 8 dự án</div><div class="cs">Phân loại tiến độ <span class="bdg bi" style="margin-left:3px">IBOM</span></div></div></div>
+      <canvas id="cStt" height="160"></canvas>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="cc">
+      <div class="ch"><div class="ct">Luồng phê duyệt nội bộ — tháng 5/2025 <span class="bdg bb" style="margin-left:4px">Quy trình</span></div></div>
+      <div class="psfunnel">
+        <div class="psnode"><div class="psnum" style="color:#1A3A6E">47</div><div class="pslbl">Đã tạo</div></div>
+        <div class="psarr">→</div>
+        <div class="psnode"><div class="psnum" style="color:#D97706">11</div><div class="pslbl">Đang chờ</div></div>
+        <div class="psarr">→</div>
+        <div class="psnode"><div class="psnum" style="color:#059669">31</div><div class="pslbl">Đã duyệt</div></div>
+        <div class="psarr">→</div>
+        <div class="psnode"><div class="psnum" style="color:#DC2626">5</div><div class="pslbl">Từ chối</div></div>
+      </div>
+      <div class="statr"><span style="color:#6B7A8D">Thời gian duyệt trung bình</span><span style="font-weight:600;color:#D97706">2.3 ngày <span style="font-size:10px;color:#6B7A8D">(mục tiêu ≤1 ngày)</span></span></div>
+      <div class="statr"><span style="color:#6B7A8D">Tỷ lệ xử lý đúng hạn</span><span style="font-weight:600;color:#DC2626">68% <span style="font-size:10px;color:#6B7A8D">(mục tiêu 95%)</span></span></div>
+      <div class="statr"><span style="color:#6B7A8D">Loại phát sinh nhiều nhất</span><span style="font-weight:500">Chi phí phát sinh (14 mục)</span></div>
+    </div>
+    <div class="cc">
+      <div class="ch"><div class="ct">Thanh toán milestone dự án <span class="bdg bx" style="margin-left:4px">Hợp đồng</span></div></div>
+      <table class="tbl">
+        <thead><tr><th>Dự án</th><th>Milestone</th><th>Giá trị</th><th>Tình trạng</th></tr></thead>
+        <tbody>
+          <tr><td>Điện gió Ninh Thuận</td><td>Đợt 3/4</td><td>21 tỷ</td><td><span class="pill pbl">Chờ nghiệm thu</span></td></tr>
+          <tr><td>Changhua Offshore</td><td>Quyết toán</td><td>9.5 tỷ</td><td><span class="pill pok">Đã nhận</span></td></tr>
+          <tr><td>Điện gió Quảng Trị</td><td>Đợt 2/5</td><td>24 tỷ</td><td><span class="pill pwn">Chậm 12 ngày</span></td></tr>
+          <tr><td>Cầu Mai Dịch</td><td>Đợt 1/3</td><td>18 tỷ</td><td><span class="pill pok">Đã nhận</span></td></tr>
+          <tr><td>STST Formosa</td><td>Đợt 2/3</td><td>14 tỷ</td><td><span class="pill per">Tranh chấp</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="fc" style="margin-bottom:0">
+    <div class="ch"><div class="ct">Tình trạng dự án chủ lực <span class="bdg bi" style="margin-left:5px">IBOM</span></div></div>
+    <table class="tbl">
+      <thead><tr><th>Dự án</th><th>Khách hàng</th><th>HĐ (tỷ)</th><th>Tiến độ</th><th>CP Phát sinh</th><th>Trạng thái</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500">Điện gió Ninh Thuận</td><td style="color:#6B7A8D">Goldwind VN</td><td>85</td><td><div style="display:flex;align-items:center;gap:7px"><div class="pw"><div class="pb" style="width:78%;background:#059669"></div></div><span style="color:#6B7A8D">78%</span></div></td><td style="color:#6B7A8D">+120tr</td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr><td style="font-weight:500">Điện gió Quảng Trị</td><td style="color:#6B7A8D">Envision VN</td><td>120</td><td><div style="display:flex;align-items:center;gap:7px"><div class="pw"><div class="pb" style="width:45%;background:#D97706"></div></div><span style="color:#6B7A8D">45%</span></div></td><td style="color:#D97706;font-weight:500">+850tr</td><td><span class="pill pwn">Có rủi ro</span></td></tr>
+        <tr><td style="font-weight:500">Suction Bucket Changhua</td><td style="color:#6B7A8D">PTSC</td><td>38</td><td><div style="display:flex;align-items:center;gap:7px"><div class="pw"><div class="pb" style="width:92%;background:#059669"></div></div><span style="color:#6B7A8D">92%</span></div></td><td style="color:#6B7A8D">+45tr</td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr><td style="font-weight:500">Cầu Mai Dịch Đại Đồng</td><td style="color:#6B7A8D">Bộ GTVT</td><td>65</td><td><div style="display:flex;align-items:center;gap:7px"><div class="pw"><div class="pb" style="width:30%;background:#059669"></div></div><span style="color:#6B7A8D">30%</span></div></td><td style="color:#6B7A8D">+180tr</td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr><td style="font-weight:500">STST Formosa Hà Tĩnh</td><td style="color:#6B7A8D">Formosa</td><td>42</td><td><div style="display:flex;align-items:center;gap:7px"><div class="pw"><div class="pb" style="width:55%;background:#DC2626"></div></div><span style="color:#6B7A8D">55%</span></div></td><td style="color:#DC2626;font-weight:500">+320tr</td><td><span class="pill per">Trễ hạn</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 2: DỰ ÁN & CHI PHÍ -->
+<div class="tc" id="t-pj">
+  <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+    <span style="font-size:11px;color:#6B7A8D;font-weight:500">Lọc:</span>
+    <button class="pfbtn" onclick="fp('all',this)" style="border:1px solid #C8102E;background:#C8102E;color:white">Tất cả (8)</button>
+    <button class="pfbtn" onclick="fp('wind',this)" style="border:1px solid #E2E8F0;background:transparent;color:#6B7A8D">⚡ Điện gió (5)</button>
+    <button class="pfbtn" onclick="fp('infra',this)" style="border:1px solid #E2E8F0;background:transparent;color:#6B7A8D">🏗️ Hạ tầng (1)</button>
+    <button class="pfbtn" onclick="fp('stst',this)" style="border:1px solid #E2E8F0;background:transparent;color:#6B7A8D">🚛 STST/CN (2)</button>
+    <span class="bdg bi" style="margin-left:auto">IBOM</span>
+  </div>
+  <div class="fc">
+    <table class="tbl">
+      <thead><tr><th>Dự án</th><th>Loại</th><th>Khách hàng</th><th>HĐ (tỷ)</th><th>Thực chi</th><th>Phát sinh</th><th>Tiến độ</th><th>Trạng thái</th></tr></thead>
+      <tbody id="ptbody">
+        <tr data-c="wind"><td style="font-weight:500">Điện gió Ninh Thuận</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">Goldwind</td><td>85</td><td>67.3</td><td style="color:#6B7A8D">+120tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:78%;background:#059669"></div></div><span>78%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr data-c="wind"><td style="font-weight:500">Điện gió Quảng Trị</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">Envision</td><td>120</td><td>55.8</td><td style="color:#D97706;font-weight:500">+850tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:45%;background:#D97706"></div></div><span>45%</span></div></td><td><span class="pill pwn">Có rủi ro</span></td></tr>
+        <tr data-c="wind"><td style="font-weight:500">Suction Bucket Changhua</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">PTSC</td><td>38</td><td>35.1</td><td style="color:#6B7A8D">+45tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:92%;background:#059669"></div></div><span>92%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr data-c="wind"><td style="font-weight:500">Điện gió Cư Né 2</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">Windey VN</td><td>73</td><td>71.8</td><td style="color:#6B7A8D">+80tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:98%;background:#059669"></div></div><span>98%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr data-c="wind"><td style="font-weight:500">Điện gió Bình Thuận</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">EVN</td><td>95</td><td>62.5</td><td style="color:#6B7A8D">+210tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:65%;background:#059669"></div></div><span>65%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr data-c="infra"><td style="font-weight:500">Cầu Mai Dịch Đại Đồng</td><td><span class="pill ppu">Hạ tầng</span></td><td style="color:#6B7A8D">Bộ GTVT</td><td>65</td><td>20.5</td><td style="color:#6B7A8D">+180tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:30%;background:#059669"></div></div><span>30%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+        <tr data-c="stst"><td style="font-weight:500">STST Formosa Hà Tĩnh</td><td><span class="pill por">STST</span></td><td style="color:#6B7A8D">Formosa</td><td>42</td><td>25.9</td><td style="color:#DC2626;font-weight:500">+320tr</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:55%;background:#DC2626"></div></div><span>55%</span></div></td><td><span class="pill per">Trễ hạn</span></td></tr>
+        <tr data-c="stst"><td style="font-weight:500">Turbin Gia Lai</td><td><span class="pill pbl">Điện gió</span></td><td style="color:#6B7A8D">EVN</td><td>58</td><td>12.4</td><td style="color:#6B7A8D">—</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pw"><div class="pb" style="width:20%;background:#059669"></div></div><span>20%</span></div></td><td><span class="pill pok">Đúng hạn</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="row3" style="margin-bottom:0">
+    <div class="cc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Chi phí phát sinh theo dự án (triệu đ) <span class="bdg bx" style="margin-left:4px">Tổng hợp</span></div></div>
+      <canvas id="cCost" height="170"></canvas>
+    </div>
+    <div class="cc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Hợp đồng thầu phụ đang xử lý <span class="bdg bb" style="margin-left:4px">Quy trình</span></div></div>
+      <table class="tbl">
+        <thead><tr><th>Thầu phụ</th><th>Dự án</th><th>Giá trị</th><th>Giai đoạn</th></tr></thead>
+        <tbody>
+          <tr><td>Cty Đông Phương</td><td style="color:#6B7A8D">Ninh Thuận</td><td>320tr</td><td><span class="pill pbl">Đang ký</span></td></tr>
+          <tr><td>Cty Nam Hải</td><td style="color:#6B7A8D">Quảng Trị</td><td>180tr</td><td><span class="pill pwn">Chờ duyệt</span></td></tr>
+          <tr><td>Cty Minh Khoa</td><td style="color:#6B7A8D">Bình Thuận</td><td>240tr</td><td><span class="pill pok">Đã ký</span></td></tr>
+          <tr><td>Cty Thái Bình</td><td style="color:#6B7A8D">Cầu Mai Dịch</td><td>95tr</td><td><span class="pill pok">Đã ký</span></td></tr>
+          <tr><td>Cty Hoàng Long</td><td style="color:#6B7A8D">Formosa</td><td>150tr</td><td><span class="pill per">Tranh chấp</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: THIẾT BỊ & BẢO TRÌ -->
+<div class="tc" id="t-eq">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div style="font-size:12px;font-weight:600">Trạng thái thiết bị chủ lực <span class="bdg bi" style="margin-left:6px">IBOM</span></div>
+    <div style="display:flex;gap:12px;font-size:10px;color:#6B7A8D">
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#059669;margin-right:4px"></span>Hoạt động</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D97706;margin-right:4px"></span>Bảo trì</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#DC2626;margin-right:4px"></span>Hỏng</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3B82F6;margin-right:4px"></span>Cho thuê</span>
+    </div>
+  </div>
+  <div class="eqgrid">
+    <div class="eqc"><div class="eqn">⚙️ SPMT — 3.264T</div><div class="eqv">3 <span style="font-size:12px;color:#6B7A8D">bộ</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div><div class="dot mt"></div></div><div class="eqs">2 hoạt động · 1 bảo trì</div><div style="font-size:10px;color:#DC2626;margin-top:7px;font-weight:500">⚠ Set #2: đăng kiểm hết hạn 14/06</div></div>
+    <div class="eqc"><div class="eqn">🏗️ Cần cẩu 1.600T</div><div class="eqv">2 <span style="font-size:12px;color:#6B7A8D">chiếc</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div></div><div class="eqs">2 hoạt động · 0 dừng</div><div style="font-size:10px;color:#059669;margin-top:7px;font-weight:500">✓ Tình trạng tốt</div></div>
+    <div class="eqc"><div class="eqn">🏗️ Cần cẩu 800T</div><div class="eqv">3 <span style="font-size:12px;color:#6B7A8D">chiếc</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div><div class="dot er"></div></div><div class="eqs">2 hoạt động · 1 hỏng</div><div style="font-size:10px;color:#DC2626;margin-top:7px;font-weight:500">✗ #2: Sự cố thủy lực — ngày 3</div></div>
+    <div class="eqc"><div class="eqn">⛵ Sà lan 7K–13K DWT</div><div class="eqv">5 <span style="font-size:12px;color:#6B7A8D">chiếc</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot rn"></div><div class="dot mt"></div></div><div class="eqs">3 hoạt động · 1 cho thuê · 1 bảo trì</div><div style="font-size:10px;color:#6B7A8D;margin-top:7px">Thu cho thuê: 280tr/tháng</div></div>
+    <div class="eqc"><div class="eqn">🚛 Đầu kéo STST</div><div class="eqv">28 <span style="font-size:12px;color:#6B7A8D">chiếc</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot ok"></div><div class="dot mt"></div><div class="dot mt"></div><div class="dot mt"></div><div class="dot mt"></div><div class="dot er"></div><div class="dot er"></div></div><div class="eqs">22 hoạt động · 4 bảo trì · 2 hỏng</div></div>
+    <div class="eqc"><div class="eqn">💨 Adaptor cánh gió</div><div class="eqv">3 <span style="font-size:12px;color:#6B7A8D">bộ</span></div><div class="dots"><div class="dot ok"></div><div class="dot ok"></div><div class="dot mt"></div></div><div class="eqs">2 hoạt động · 1 bảo dưỡng</div><div style="font-size:10px;color:#6B7A8D;margin-top:7px">Độc quyền trong nước</div></div>
+  </div>
+  <div class="g2">
+    <div class="fc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Chi phí bảo trì theo tháng (triệu đồng) <span class="bdg bx" style="margin-left:4px">Tổng hợp</span></div></div>
+      <canvas id="cMnt" height="165"></canvas>
+    </div>
+    <div class="fc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Đơn mua sắm phụ tùng đang mở <span class="bdg bb" style="margin-left:4px">Mua sắm</span></div></div>
+      <table class="tbl">
+        <thead><tr><th>Phụ tùng</th><th>Thiết bị</th><th>Giá trị</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:500">Bơm thủy lực</td><td style="color:#6B7A8D">SPMT Set #2</td><td>1.2 tỷ</td><td><span class="pill pwn">Chờ duyệt</span></td></tr>
+          <tr><td style="font-weight:500">Dầu thủy lực đặc chủng</td><td style="color:#6B7A8D">Toàn đội</td><td>95tr</td><td><span class="pill pbl">Đặt hàng</span></td></tr>
+          <tr><td style="font-weight:500">Phớt xi lanh thủy lực</td><td style="color:#6B7A8D">Cần cẩu 800T</td><td>48tr</td><td><span class="pill pok">Đã nhận</span></td></tr>
+          <tr><td style="font-weight:500">Cáp tải trọng 50T</td><td style="color:#6B7A8D">Cần cẩu 1600T</td><td>32tr</td><td><span class="pill pok">Đã nhận</span></td></tr>
+          <tr><td style="font-weight:500">Lốp đầu kéo #14</td><td style="color:#6B7A8D">Đầu kéo</td><td>18tr</td><td><span class="pill pgr">Chờ báo giá</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="fc" style="margin-top:12px;margin-bottom:0">
+    <div class="ch"><div class="ct">Phân bổ thiết bị theo dự án <span class="bdg bi" style="margin-left:5px">IBOM</span></div></div>
+    <table class="tbl">
+      <thead><tr><th>Thiết bị</th><th>Dự án hiện tại</th><th>Địa điểm</th><th>Từ ngày</th><th>Dự kiến xong</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500">SPMT Set #1</td><td>Điện gió Ninh Thuận</td><td style="color:#6B7A8D">Ninh Thuận</td><td style="color:#6B7A8D">15/02/25</td><td>30/06/25</td></tr>
+        <tr><td style="font-weight:500">SPMT Set #3</td><td>Điện gió Quảng Trị</td><td style="color:#6B7A8D">Quảng Trị</td><td style="color:#6B7A8D">01/03/25</td><td style="color:#D97706;font-weight:500">01/07/25 ⚠</td></tr>
+        <tr><td style="font-weight:500">Cần cẩu 1600T #1+#2</td><td>Điện gió Bình Thuận</td><td style="color:#6B7A8D">Bình Thuận</td><td style="color:#6B7A8D">10/03/25</td><td>15/08/25</td></tr>
+        <tr><td style="font-weight:500">Adaptor #1+#2</td><td>Quảng Trị + Ninh Thuận</td><td style="color:#6B7A8D">Đa địa điểm</td><td style="color:#6B7A8D">20/01/25</td><td>30/06/25</td></tr>
+        <tr><td style="font-weight:500">Sà lan 13000DWT #1+#2</td><td>Suction Bucket Changhua</td><td style="color:#6B7A8D">Vũng Tàu</td><td style="color:#6B7A8D">01/10/24</td><td style="color:#059669;font-weight:500">15/06/25 ✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 4: NHÂN SỰ & VẬN HÀNH -->
+<div class="tc" id="t-hr">
+  <div class="hrkpi">
+    <div class="kc cb"><div class="kl">Tổng nhân sự</div><div class="kv" style="color:#1A3A6E">387</div><div class="ks">Vietranstimex</div></div>
+    <div class="kc cb"><div class="kl">Văn phòng</div><div class="kv" style="color:#3B82F6">85</div><div class="ks">22% — HCM & Hà Nội</div></div>
+    <div class="kc cy"><div class="kl">Hiện trường</div><div class="kv" style="color:#D97706">178</div><div class="ks">46% — 8 tỉnh thành</div></div>
+    <div class="kc cg"><div class="kl">Tàu & Vận hành</div><div class="kv" style="color:#059669">124</div><div class="ks">32% — 5 tàu đang chạy</div></div>
+  </div>
+  <div class="row3" style="margin-bottom:14px">
+    <div class="cc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Phân bổ nhân sự <span class="bdg bb" style="margin-left:4px">Nhân sự</span></div></div>
+      <canvas id="cHR" height="170"></canvas>
+    </div>
+    <div class="cc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Phân loại đề xuất phê duyệt — tháng 5 <span class="bdg bb" style="margin-left:4px">Quy trình</span></div></div>
+      <canvas id="cApv" height="170"></canvas>
+    </div>
+  </div>
+  <div class="twoc">
+    <div class="fc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Chứng chỉ & Đăng kiểm sắp hết hạn <span class="bdg bb" style="margin-left:4px">Nhân sự</span></div></div>
+      <div class="cert"><div><div style="font-weight:500">Vận hành SPMT — 3 nhân viên</div><div style="font-size:10px;color:#6B7A8D;margin-top:2px">Chứng chỉ nâng hạ chuyên dụng</div></div><span class="pill per">Còn 22 ngày</span></div>
+      <div class="cert"><div><div style="font-weight:500">Thuyền trưởng sà lan — Phạm Văn D</div><div style="font-size:10px;color:#6B7A8D;margin-top:2px">Giấy phép hành nghề</div></div><span class="pill pwn">Còn 31 ngày</span></div>
+      <div class="cert"><div><div style="font-weight:500">An toàn làm việc trên cao — 12 NV</div><div style="font-size:10px;color:#6B7A8D;margin-top:2px">Chứng chỉ ATVSLĐ</div></div><span class="pill pwn">Còn 45 ngày</span></div>
+      <div class="cert"><div><div style="font-weight:500">Vận hành cần cẩu — 5 nhân viên</div><div style="font-size:10px;color:#6B7A8D;margin-top:2px">Chứng chỉ thiết bị nâng</div></div><span class="pill pbl">Còn 60 ngày</span></div>
+    </div>
+    <div class="fc" style="margin-bottom:0">
+      <div class="ch"><div class="ct">Phê duyệt đang chờ xử lý <span class="bdg bb" style="margin-left:4px">Quy trình</span></div><span style="font-size:11px;color:#DC2626;font-weight:600">11 mục · 2.64 tỷ</span></div>
+      <div class="apv"><div class="apvl"><div class="apvi" style="background:#FEF2F2;font-size:16px">⚠️</div><div><div class="apvn">Chi phí phát sinh — Điện gió Quảng Trị</div><div class="apvd">Đường vào công trường xuống cấp</div></div></div><div class="apvr"><div class="apvm" style="color:#DC2626">850tr</div><div class="apvt" style="color:#DC2626">Chờ 5 ngày</div></div></div>
+      <div class="apv"><div class="apvl"><div class="apvi" style="background:#FEF2F2;font-size:16px">📄</div><div><div class="apvn">Hợp đồng thầu phụ — Ninh Thuận</div><div class="apvd">Lắp dựng cột tháp tuabin gió</div></div></div><div class="apvr"><div class="apvm" style="color:#DC2626">320tr</div><div class="apvt" style="color:#DC2626">Chờ 5 ngày</div></div></div>
+      <div class="apv"><div class="apvl"><div class="apvi" style="background:#FFFBEB;font-size:16px">🔧</div><div><div class="apvn">Mua sắm phụ tùng — bơm thủy lực SPMT</div><div class="apvd">Nhà cung cấp Hàn Quốc</div></div></div><div class="apvr"><div class="apvm" style="color:#D97706">1.2 tỷ</div><div class="apvt" style="color:#D97706">Chờ 3 ngày</div></div></div>
+      <div class="apv"><div class="apvl"><div class="apvi" style="background:#FFFBEB;font-size:16px">💰</div><div><div class="apvn">Thanh toán nhà thầu — Cầu Mai Dịch</div><div class="apvd">Đợt 1 — Cty Thái Bình</div></div></div><div class="apvr"><div class="apvm" style="color:#D97706">180tr</div><div class="apvt">Chờ 2 ngày</div></div></div>
+      <div class="apv"><div class="apvl"><div class="apvi" style="background:#EFF6FF;font-size:16px">👷</div><div><div class="apvn">Bổ sung nhân sự — Dự án Gia Lai</div><div class="apvd">5 kỹ thuật viên vận hành thiết bị nâng</div></div></div><div class="apvr"><div class="apvm" style="color:#1A3A6E">5 người</div><div class="apvt">Chờ 1 ngày</div></div></div>
+      <div style="padding-top:10px;text-align:center;font-size:11px;color:#6B7A8D">+ 6 phê duyệt khác · <span style="color:#1A3A6E;cursor:pointer;font-weight:600;text-decoration:underline">Xem tất cả →</span></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var ci={},cd={};
+var tc2={color:'#6B7A8D',font:{size:11}};
+var gr2={color:'rgba(0,0,0,0.05)'};
+function sw(id,el){
+  document.querySelectorAll('.tc').forEach(function(t){t.classList.remove('on')});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+  document.getElementById('t-'+id).classList.add('on');
+  el.classList.add('on');
+  setTimeout(function(){it(id);Object.values(ci).forEach(function(c){if(c)c.resize()})},60);
+}
+function it(id){
+  if(id==='ov'&&!cd.ov){cd.ov=1;iRev();iStt();}
+  if(id==='pj'&&!cd.pj){cd.pj=1;iCost();}
+  if(id==='eq'&&!cd.eq){cd.eq=1;iMnt();}
+  if(id==='hr'&&!cd.hr){cd.hr=1;iHR();iApv();}
+}
+function iRev(){
+  var pl=[110,140,120,150,180,190,145,155];
+  ci.rev=new Chart(document.getElementById('cRev').getContext('2d'),{type:'bar',data:{
+    labels:['Q3/23','Q4/23','Q1/24','Q2/24','Q3/24','Q4/24','Q1/25','Q2/25*'],
+    datasets:[
+      {label:'Kế hoạch',data:pl,backgroundColor:'rgba(26,58,110,0.1)',borderColor:'rgba(26,58,110,0.2)',borderWidth:1,borderRadius:4},
+      {label:'Thực tế',data:[78,112,95,143,182,168,144,143],
+        backgroundColor:function(c){return c.raw>=pl[c.dataIndex]?'rgba(5,150,105,0.75)':'rgba(200,16,46,0.7)'},
+        borderColor:function(c){return c.raw>=pl[c.dataIndex]?'#059669':'#C8102E'},
+        borderWidth:1,borderRadius:4}
+    ]},options:{responsive:true,plugins:{legend:{labels:{color:'#6B7A8D',font:{size:11},boxWidth:10,padding:10}}},scales:{x:{ticks:tc2,grid:gr2},y:{ticks:tc2,grid:gr2}}}});
+}
+function iStt(){
+  ci.stt=new Chart(document.getElementById('cStt').getContext('2d'),{type:'doughnut',data:{
+    labels:['Đúng hạn (5)','Có rủi ro (2)','Trễ hạn (1)'],
+    datasets:[{data:[5,2,1],backgroundColor:['rgba(5,150,105,0.82)','rgba(217,119,6,0.82)','rgba(220,38,38,0.82)'],borderColor:['#059669','#D97706','#DC2626'],borderWidth:2}]},
+    options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#6B7A8D',font:{size:11},boxWidth:10,padding:10}}}}});
+}
+function iCost(){
+  ci.cost=new Chart(document.getElementById('cCost').getContext('2d'),{type:'bar',data:{
+    labels:['ĐG Quảng Trị','STST Formosa','ĐG Bình Thuận','Cầu Mai Dịch','ĐG Cư Né 2','ĐG Ninh Thuận'],
+    datasets:[{label:'Phát sinh (tr.đ)',data:[850,320,210,180,80,120],backgroundColor:['rgba(220,38,38,0.72)','rgba(220,38,38,0.72)','rgba(217,119,6,0.62)','rgba(217,119,6,0.62)','rgba(5,150,105,0.62)','rgba(5,150,105,0.62)'],borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:tc2,grid:gr2},y:{ticks:tc2,grid:gr2}}}});
+}
+function iMnt(){
+  ci.mnt=new Chart(document.getElementById('cMnt').getContext('2d'),{type:'line',data:{
+    labels:['T12/24','T1/25','T2/25','T3/25','T4/25','T5/25'],
+    datasets:[
+      {label:'Bảo trì định kỳ',data:[145,120,98,165,142,188],borderColor:'#1A3A6E',backgroundColor:'rgba(26,58,110,0.08)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#1A3A6E'},
+      {label:'Sửa chữa đột xuất',data:[45,0,85,0,0,320],borderColor:'#DC2626',backgroundColor:'rgba(220,38,38,0.08)',tension:0.4,fill:true,pointRadius:4,pointBackgroundColor:'#DC2626'}
+    ]},options:{responsive:true,plugins:{legend:{labels:{color:'#6B7A8D',font:{size:11},boxWidth:10,padding:10}}},scales:{x:{ticks:tc2,grid:gr2},y:{ticks:tc2,grid:gr2}}}});
+}
+function iHR(){
+  ci.hr=new Chart(document.getElementById('cHR').getContext('2d'),{type:'doughnut',data:{
+    labels:['Văn phòng (85)','Hiện trường (178)','Tàu & VH (124)'],
+    datasets:[{data:[85,178,124],backgroundColor:['rgba(59,130,246,0.82)','rgba(217,119,6,0.82)','rgba(5,150,105,0.82)'],borderColor:['#3B82F6','#D97706','#059669'],borderWidth:2}]},
+    options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#6B7A8D',font:{size:11},boxWidth:10,padding:8}}}}});
+}
+function iApv(){
+  ci.apv=new Chart(document.getElementById('cApv').getContext('2d'),{type:'bar',data:{
+    labels:['Chi phí phát sinh','Mua sắm & Vật tư','Hợp đồng','Thanh toán NCC','Công tác','Nhân sự'],
+    datasets:[{label:'Số lượng (tháng 5)',data:[14,9,7,7,6,4],backgroundColor:['rgba(220,38,38,0.68)','rgba(217,119,6,0.68)','rgba(26,58,110,0.68)','rgba(5,150,105,0.68)','rgba(59,130,246,0.58)','rgba(139,92,246,0.58)'],borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:tc2,grid:gr2},y:{ticks:{color:'#6B7A8D',font:{size:11}},grid:gr2}}}});
+}
+function fp(cat,btn){
+  document.querySelectorAll('.pfbtn').forEach(function(b){b.style.background='transparent';b.style.color='#6B7A8D';b.style.borderColor='#E2E8F0'});
+  btn.style.background='#C8102E';btn.style.color='white';btn.style.borderColor='#C8102E';
+  document.querySelectorAll('#ptbody tr').forEach(function(r){r.style.display=(cat==='all'||r.dataset.c===cat)?'':'none'});
+}
+setTimeout(function(){it('ov')},200);
+</script>
+</body>
+</html>
